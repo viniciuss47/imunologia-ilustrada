@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{banco}/documents {
+    function admin() {
+      return request.auth != null && request.auth.token.email == 'viniciusmaurex@gmail.com' && request.auth.token.email_verified == true;
+    }
+    function dono(uid) { return request.auth != null && request.auth.uid == uid; }
+    function aprovado() {
+      return request.auth != null && get(/databases/$(banco)/documents/usuarios/$(request.auth.uid)).data.status == 'aprovado';
+    }
+
+    // Cadastro: o aluno só cria o próprio pedido, sempre pendente. Só os monitores mudam a situação.
+    match /usuarios/{uid} {
+      allow get: if dono(uid) || admin();
+      allow list: if admin();
+      allow create: if dono(uid) && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasOnly(['nome', 'turma', 'email', 'status', 'avisadoAdmin', 'avisadoAluno', 'pedidoEm'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 60
+        && request.resource.data.turma is string && request.resource.data.turma.size() > 0 && request.resource.data.turma.size() <= 20
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.avisadoAdmin == false && request.resource.data.avisadoAluno == false
+        && request.resource.data.pedidoEm == request.time;
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'avisadoAluno', 'decididoEm'])
+        && request.resource.data.status in ['pendente', 'aprovado', 'recusado', 'bloqueado'];
+      allow delete: if dono(uid) || admin();
+    }
+
+    // Progresso: só o próprio aluno lê e grava. Os monitores podem apagar, mas não ler.
+    match /progresso/{uid} {
+      allow get: if dono(uid);
+      allow create, update: if dono(uid) && (admin() || aprovado())
+        && request.resource.data.keys().hasOnly(['aulas', 'ultima', 'tema', 'salvoEm']);
+      allow delete: if dono(uid) || admin();
+    }
+
+    // Lista de aulas e chave que abre os arquivos: só alunos aprovados.
+    match /aulas/{id} {
+      allow read: if admin() || aprovado();
+      allow write: if admin();
+    }
+    match /chaves/{id} {
+      allow get: if admin() || aprovado();
+      allow write: if admin();
+    }
+  }
+}

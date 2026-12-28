@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<title>Couto e Andrade: Imunologia Ilustrada</title>
+<meta name="description" content="Aulas de imunologia em 3D para os alunos da monitoria.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1c0a16">
+<link rel="icon" href="img/icone.png">
+<link rel="apple-touch-icon" href="img/icone.png">
+<link rel="preload" href="fontes/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>try{var t=localStorage.getItem('cai.tema');if(t)document.documentElement.dataset.tema=t;if(localStorage.getItem('cai.entrou'))document.documentElement.classList.add('voltando')}catch(e){}</script>
+</head>
+<body>
+<div id="tela">
+  <section class="capa" id="capa">
+    <div class="plasma" aria-hidden="true">
+      <img class="p-longe" src="img/hemacia-longe.webp" alt="">
+      <img class="p-longe2" src="img/hemacia-longe.webp" alt="">
+      <img class="p-neut" src="img/neutrofilo.webp" alt="">
+      <img class="p-bact" src="img/bacterias.webp" alt="">
+      <img class="p-eosin" src="img/eosinofilo.webp" alt="">
+      <img class="p-dend" src="img/dendritica.webp" alt="">
+      <img class="p-anti" src="img/anticorpo.webp" alt="">
+      <img class="p-linf" src="img/linfocito.webp" alt="">
+      <img class="p-perto" src="img/hemacia-perto.webp" alt="">
+    </div>
+    <div class="capa-texto">
+      <h1><span>Couto e Andrade:</span> Imunologia Ilustrada</h1>
+      <p>Aulas em 3D para girar, pausar e rever no seu ritmo, da primeira célula ao sistema complemento.</p>
+      <div class="acoes">
+        <button class="bt cheio" data-acao="entrar">Entrar</button>
+        <button class="bt" data-acao="solicitar">Solicitar acesso</button>
+      </div>
+      <p class="nota" id="aviso-capa" role="status">Use o Google com o seu e-mail da UFT. O acesso é liberado pelos monitores.</p>
+    </div>
+  </section>
+</div>
+<footer class="rodape">
+  <p><b>Monitoria de Imunologia</b><br>Medicina, Universidade Federal do Tocantins (UFT)</p>
+  <p>Vinícius Santos de Andrade<br>Mauro Junior Couto Costa</p>
+  <p>Programas e ilustrações criados pelos autores com auxílio de IA (Claude). Material de apoio ao estudo, sem caráter oficial da universidade. <a href="#privacidade">Privacidade</a></p>
+</footer>
+<div id="recado" role="status" aria-live="polite"></div>
+<dialog id="dialogo"></dialog>
+<noscript>Este site precisa de JavaScript para abrir as aulas.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
