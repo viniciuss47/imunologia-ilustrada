@@ -70,7 +70,7 @@ const folha = (corpo, larga) => `<section class="folha ${larga ? 'larga' : ''}">
 function pedido() {
   tela.innerHTML = folha(`<h1>Solicitar acesso</h1><p>Os monitores conferem cada pedido. Quando o seu for aprovado, você recebe um e-mail e entra com esta mesma conta.</p>
 ${daUFT(eu.email) ? '' : '<p class="atencao">Este não é um e-mail da UFT. Você pode pedir mesmo assim, mas a aprovação é mais rápida com o institucional.</p>'}
-<form id="f-pedido"><label>Seu nome<input id="nome" required maxlength="60" autocomplete="given-name" value="${h(eu.nomeGoogle)}"><small>É assim que o site vai chamar você.</small></label>
+<form id="f-pedido"><label>Seu nome<input id="nome" required maxlength="60" autocomplete="name" value="${h(eu.nomeGoogle)}"><small>Escreva nome e sobrenome, para os monitores reconhecerem você.</small></label>
 <label>Turma<input id="turma" required maxlength="20" placeholder="T36" autocomplete="off"></label>
 <label>E-mail<input readonly value="${h(eu.email)}"></label>
 <div class="linha-b"><button class="bt cheio">Enviar pedido</button><button type="button" class="bt" data-acao="trocar">Usar outra conta</button></div>
@@ -84,7 +84,7 @@ ${daUFT(eu.email) ? '' : '<p class="atencao">Este não é um e-mail da UFT. Voc�
 }
 function espera() {
   const t = {
-    pendente: ['Pedido enviado', `${h(eu.nome)}, os monitores vão conferir o seu pedido (${h(eu.turma)}, ${h(eu.email)}). Você recebe um e-mail quando o acesso for liberado.`],
+    pendente: ['Pedido enviado', `${h(eu.nome)}, os monitores vão conferir o seu pedido (${h(eu.turma)}, ${h(eu.email)}). Quando o acesso for liberado, você recebe um e-mail. Se ele não aparecer, olhe também no spam ou toque em Verificar agora.`],
     recusado: ['Pedido não aprovado', 'Os monitores não aprovaram este pedido. Se você é aluno da turma, fale com eles e confira se usou o e-mail da UFT.'],
     bloqueado: ['Acesso suspenso', 'O acesso desta conta foi suspenso pelos monitores. Fale com eles se achar que foi engano.'],
     erro: ['O site não respondeu', 'Verifique a internet e tente de novo.'],
@@ -96,7 +96,7 @@ function inicio() {
   const u = prog.ultima, a = u && aulas.find(x => x.id === u.aula), prox = a && prog.aulas[a.id]?.concluida ? [...aulas.slice(aulas.indexOf(a)), ...aulas].find(x => !prog.aulas[x.id]?.concluida) : null;
   const alvo = prox || a || aulas[0], cena = !prox && a ? u.cena : 1;
   const chamada = prox ? 'Próxima aula' : a ? 'Continue de onde parou' : 'Comece por aqui';
-  tela.innerHTML = topo('inicio') + `<div class="miolo"><section class="ola"><h1>Olá, ${h(eu.nome)}</h1></section>
+  tela.innerHTML = topo('inicio') + `<div class="miolo"><section class="ola"><h1>Olá, ${h(eu.nome.trim().split(/\s+/)[0])}</h1></section>
 ${alvo ? `<a class="seguir" href="#aula-${alvo.id}-cena-${cena}"><div><small>${chamada}</small><h2>${h(alvo.titulo)}</h2><small>${prox || !a ? h(alvo.resumo) : `Cena ${cena}: ${h(alvo.cenas[cena - 1])}`}</small><br><span class="bt cheio">Abrir aula</span></div><img src="${h(alvo.miniatura)}" alt=""></a>` : ''}
 <section class="portas" aria-label="Módulos">${MODULOS.map(m => { const l = doModulo(m.id), n = feitas(l);
     return `<a class="porta" href="#${m.id}"><span class="leque">${l.slice(0, 4).map(x => `<img src="${h(x.miniatura)}" alt="">`).join('')}</span><h2>${m.nome}</h2><p>${l.length ? `${l.length} ${l.length > 1 ? 'aulas' : 'aula'}, ${n} ${n === 1 ? 'concluída' : 'concluídas'}` : 'As aulas deste módulo chegam em breve.'}</p>${l.length ? `<div class="medida"><i style="width:${n / l.length * 100}%"></i></div>` : ''}</a>`; }).join('')}</section></div>`;
