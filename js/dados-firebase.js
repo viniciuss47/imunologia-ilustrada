@@ -1,7 +1,7 @@
 // Contas, aprovações e progresso no Firebase.
 import { initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, reauthenticateWithPopup, onAuthStateChanged, signOut, deleteUser,
-  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, orderBy, serverTimestamp } from './firebase.js?v=24e44c50';
-import { firebase, ADMIN } from './config.js?v=24e44c50';
+  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, orderBy, serverTimestamp } from './firebase.js?v=811c656c';
+import { firebase, ADMIN } from './config.js?v=811c656c';
 
 const app = initializeApp(firebase), auth = getAuth(app), db = getFirestore(app);
 auth.languageCode = 'pt-BR';

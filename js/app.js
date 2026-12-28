@@ -1,8 +1,8 @@
-import { MODULOS, REPOSITORIO } from './config.js?v=24e44c50';
-import { abrir, proteger, prepararPrograma, impressao, novaChave } from './preparar.js?v=24e44c50';
-import { ehCelular, ehIPhone, instalado, temTelaCheia, prepararAula } from './celular.js?v=24e44c50';
+import { MODULOS, REPOSITORIO } from './config.js?v=811c656c';
+import { abrir, proteger, prepararPrograma, impressao, novaChave } from './preparar.js?v=811c656c';
+import { ehToque, ehTablet, ehIPhone, instalado, temTelaCheia, prepararAula } from './celular.js?v=811c656c';
 
-const dados = await import('./dados-firebase.js?v=24e44c50');
+const dados = await import('./dados-firebase.js?v=811c656c');
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const tela = $('#tela'), raiz = document.documentElement, capaHTML = tela.innerHTML;
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -168,7 +168,7 @@ function acompanha(a, ab) {
   if (!ab.pronta) {
     if (q.contentDocument.querySelector('#load')) return;
     ab.pronta = true; app.theme(raiz.dataset.tema === 'claro' ? 'light' : 'dark'); q.style.visibility = ''; $('.espera', ab.caixa)?.remove();
-    if (ehCelular()) try { modoCelular(a, ab, q); } catch (e) { console.error(e); }
+    if (ehToque()) try { modoCelular(a, ab, q); } catch (e) { console.error(e); }
     q.focus(); q.contentWindow.focus();
   }
   ab.cel?.confere();
@@ -186,7 +186,7 @@ function acompanha(a, ab) {
 function marcaBotao(a) { const b = $('[data-acao=concluir]', aberta?.caixa); if (!b) return; const c = !!prog.aulas[a.id]?.concluida; b.setAttribute('aria-pressed', c); b.innerHTML = (c ? ico.ok : '') + (c ? 'Concluída' : innerWidth < 620 ? 'Concluir' : 'Marcar como concluída'); }
 function fecharAula() { if (!aberta) return; clearInterval(aberta.relogio); aberta.cel?.fim(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); aberta.caixa.remove(); if (aberta.url) URL.revokeObjectURL(aberta.url); aberta = null; document.body.style.overflow = ''; document.title = 'Couto e Andrade: Imunologia Ilustrada'; salvarJa(); }
 
-/* ---------- aula no celular: tela limpa e painel de configurações ---------- */
+/* ---------- aula no celular e no tablet: tela limpa e painel de configurações ---------- */
 ico.config = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>';
 ico.x = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const sonda = document.createElement('div'); sonda.className = 'sonda'; document.body.append(sonda);
@@ -195,7 +195,7 @@ function modoCelular(a, ab, q) {
   const c = ab.caixa; c.classList.add('limpa');
   c.insertAdjacentHTML('beforeend', `<button class="abre-ajustes" aria-label="Configurações da aula" aria-expanded="false">${ico.config}</button><ol class="numeros" aria-label="Cenas">${ab.app().SC.map((x, i) => `<li><button data-n="${i}" aria-label="Cena ${i + 1}: ${h(a.cenas[i] || x.title)}"><span>${i + 1}</span></button></li>`).join('')}</ol><button class="seguinte" hidden></button><div class="veu" hidden></div><aside class="ajustes" role="dialog" aria-label="Configurações da aula" hidden></aside>`);
   const bt = $('.abre-ajustes', c), prox = $('.seguinte', c), veu = $('.veu', c), p = $('.ajustes', c), app = ab.app();
-  const nums = $('.numeros', c); nums.style.setProperty('--n', Math.max(30, Math.min(36, (Math.min(screen.width, screen.height) - 66) / app.SC.length)) + 'px');
+  const nums = $('.numeros', c); nums.style.setProperty('--n', Math.max(30, Math.min(ehTablet() ? 40 : 36, (Math.min(screen.width, screen.height) - 66) / app.SC.length)) + 'px');
   const marca = () => { const s = app.S(), at = app.SC.findIndex(x => x === s || x.subs?.includes(s)); $$('button', nums).forEach((b, i) => i === at ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); };
   nums.onclick = e => { const b = e.target.closest('button'); if (b) { app.go(+b.dataset.n); marca(); q.focus(); } };
   const caixaDe = e => e.hidden ? null : e.getBoundingClientRect();
@@ -207,7 +207,7 @@ function modoCelular(a, ab, q) {
     p.innerHTML = `<header><h2>${h(a.titulo)}</h2><button data-aj="fecha" aria-label="Fechar">${ico.x}</button></header>
 <div class="ac"><a class="bt cheio" href="#${a.modulo}">Voltar às aulas</a><button class="bt" data-aj="concluir" aria-pressed="${feita}">${feita ? ico.ok + 'Concluída' : 'Marcar como concluída'}</button>${instalado() ? '' : `<button class="bt" data-aj="cheia">${cheia ? 'Sair da tela cheia' : 'Tela cheia'}</button>`}</div>
 <h3>Cenas</h3><ol class="cenas">${app.SC.map((x, i) => `<li><button data-cena="${i}" class="${vistas.includes(i + 1) ? 'vista' : ''}" ${i === at ? 'aria-current="true"' : ''}><i></i>${h(a.cenas[i] || x.title)}</button>${i === at && x.subs ? `<ol>${x.subs.map((y, k) => `<li><button data-cena="${i}" data-parte="${k}" ${y === s ? 'aria-current="true"' : ''}>${h(String(y.tab).replace(/\u2060/g, ''))}</button></li>`).join('')}</ol>` : ''}</li>`).join('')}</ol>
-<h3>Exibição</h3><div class="ac"><button class="bt curto" data-aj="recentrar">Recentralizar</button><button class="bt curto" data-aj="rotulos">${aula.fechado() ? 'Mostrar rótulos' : 'Ocultar rótulos'}</button><button class="bt curto" data-aj="tema">${claro ? 'Tema escuro' : 'Tema claro'}</button></div>
+<h3>Exibição</h3><div class="ac">${aula.tablet ? `<button class="bt curto" data-aj="texto">${aula.semTexto() ? 'Mostrar texto' : 'Ocultar texto'}</button>${aula.deitado() ? `<button class="bt curto" data-aj="lado">${aula.semLado() ? 'Mostrar legendas' : 'Ocultar legendas'}</button>` : ''}` : ''}<button class="bt curto" data-aj="recentrar">Recentralizar</button><button class="bt curto" data-aj="rotulos">${aula.fechado() ? 'Mostrar rótulos' : 'Ocultar rótulos'}</button><button class="bt curto" data-aj="tema">${claro ? 'Tema escuro' : 'Tema claro'}</button></div>
 <h3>Velocidade</h3>${opcoes('Velocidade', [['0.5', '0,5×'], ['0.75', '0,75×'], ['1', '1×'], ['1.5', '1,5×'], ['2', '2×']], aula.velocidade())}
 <h3>Qualidade do vídeo</h3>${opcoes('Qualidade', [['auto', 'Auto'], ['alta', 'Alta'], ['media', 'Média'], ['leve', 'Leve']], aula.qualidade())}
 <h3>Consulta</h3><div class="ac"><button class="bt curto" data-aj="notas">Notas e referências</button><button class="bt curto" data-aj="glossario">Glossário</button></div>`;
@@ -217,13 +217,13 @@ function modoCelular(a, ab, q) {
     if (o.cena) { app.go(+o.cena, false, o.parte ? +o.parte : undefined); return abre(false); }
     if (o.vel) { aula.velocidade(o.vel); return desenha(); }
     if (o.qual) { aula.clica(`[data-q="${o.qual}"]`); return desenha(); }
-    ({ fecha: () => abre(false), concluir: () => { acoes.concluir(); desenha(); }, cheia: () => { abre(false); telaCheia(); }, recentrar: () => { aula.clica('#zRe'); abre(false); }, rotulos: () => { aula.clica('#bLab'); abre(false); },
+    ({ fecha: () => abre(false), concluir: () => { acoes.concluir(); desenha(); }, cheia: () => { abre(false); telaCheia(); }, texto: () => { aula.alterna(); abre(false); }, lado: () => { aula.alternaLado(); abre(false); }, recentrar: () => { aula.clica('#zRe'); abre(false); }, rotulos: () => { aula.clica('#bLab'); abre(false); },
       tema: () => { app.theme(raiz.dataset.tema === 'claro' ? 'dark' : 'light'); tema(raiz.dataset.tema === 'claro' ? 'escuro' : 'claro'); desenha(); }, notas: () => { aula.clica('#bNotes'); abre(false); }, glossario: () => { aula.clica('#bGl'); abre(false); } })[o.aj]?.();
   };
   bt.onclick = () => abre(true); veu.onclick = () => abre(false); p.onkeydown = e => e.key === 'Escape' && abre(false);
   let nome = '';
   ab.cel = {
-    confere() { const g = aula.glossario(), n = g ? null : aula.seguinte(); bt.hidden = nums.hidden = g; marca(); prox.hidden = !n; if (n && n.nome !== nome) { nome = n.nome; prox.textContent = 'Próxima: ' + n.nome; } prox.onclick = () => { n?.vai(); prox.hidden = true; }; },
+    confere() { const g = aula.glossario(), n = g ? null : aula.seguinte(); bt.hidden = nums.hidden = g; marca(); prox.hidden = !n; prox.style.marginRight = aula.direita() + 'px'; if (n && n.nome !== nome) { nome = n.nome; prox.textContent = 'Próxima: ' + n.nome; } prox.onclick = () => { n?.vai(); prox.hidden = true; }; },
     medir: aula.medir, fim: aula.fim,
   };
   if (!guarda.get('dica-ajustes')) { guarda.set('dica-ajustes', 1); setTimeout(() => aberta === ab && recado('Os números trocam de cena. As outras funções ficam no botão ao lado deles.'), 5200); }
