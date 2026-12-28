@@ -193,10 +193,13 @@ const sonda = document.createElement('div'); sonda.className = 'sonda'; document
 const margens = () => { const c = getComputedStyle(sonda); return { st: parseFloat(c.paddingTop) || 0, sr: parseFloat(c.paddingRight) || 0, sb: parseFloat(c.paddingBottom) || 0, sl: parseFloat(c.paddingLeft) || 0 }; };
 function modoCelular(a, ab, q) {
   const c = ab.caixa; c.classList.add('limpa');
-  c.insertAdjacentHTML('beforeend', `<button class="abre-ajustes" aria-label="Configurações da aula" aria-expanded="false">${ico.config}</button><button class="seguinte" hidden></button><div class="veu" hidden></div><aside class="ajustes" role="dialog" aria-label="Configurações da aula" hidden></aside>`);
+  c.insertAdjacentHTML('beforeend', `<button class="abre-ajustes" aria-label="Configurações da aula" aria-expanded="false">${ico.config}</button><ol class="numeros" aria-label="Cenas">${ab.app().SC.map((x, i) => `<li><button data-n="${i}" aria-label="Cena ${i + 1}: ${h(a.cenas[i] || x.title)}"><span>${i + 1}</span></button></li>`).join('')}</ol><button class="seguinte" hidden></button><div class="veu" hidden></div><aside class="ajustes" role="dialog" aria-label="Configurações da aula" hidden></aside>`);
   const bt = $('.abre-ajustes', c), prox = $('.seguinte', c), veu = $('.veu', c), p = $('.ajustes', c), app = ab.app();
+  const nums = $('.numeros', c); nums.style.setProperty('--n', Math.max(30, Math.min(36, (Math.min(screen.width, screen.height) - 66) / app.SC.length)) + 'px');
+  const marca = () => { const s = app.S(), at = app.SC.findIndex(x => x === s || x.subs?.includes(s)); $$('button', nums).forEach((b, i) => i === at ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); };
+  nums.onclick = e => { const b = e.target.closest('button'); if (b) { app.go(+b.dataset.n); marca(); q.focus(); } };
   const caixaDe = e => e.hidden ? null : e.getBoundingClientRect();
-  const aula = prepararAula(q, { margens, guarda, obstaculos: () => [bt, prox].map(caixaDe).filter(Boolean) });
+  const aula = prepararAula(q, { margens, guarda, obstaculos: () => [bt, prox, nums].map(caixaDe).filter(Boolean) });
   const abre = v => { p.hidden = veu.hidden = !v; bt.setAttribute('aria-expanded', v); if (v) { desenha(); p.scrollTop = 0; $('button,a', p).focus({ preventScroll: true }); } else q.focus(); };
   const opcoes = (nome, itens, atual) => `<div class="opcoes" role="group" aria-label="${nome}">${itens.map(([v, t]) => `<button data-${nome === 'Velocidade' ? 'vel' : 'qual'}="${v}" aria-pressed="${v === atual}">${t}</button>`).join('')}</div>`;
   function desenha() {
@@ -220,10 +223,10 @@ function modoCelular(a, ab, q) {
   bt.onclick = () => abre(true); veu.onclick = () => abre(false); p.onkeydown = e => e.key === 'Escape' && abre(false);
   let nome = '';
   ab.cel = {
-    confere() { const g = aula.glossario(), n = g ? null : aula.seguinte(); bt.hidden = g; prox.hidden = !n; if (n && n.nome !== nome) { nome = n.nome; prox.textContent = 'Próxima: ' + n.nome; } prox.onclick = () => { n?.vai(); prox.hidden = true; }; },
+    confere() { const g = aula.glossario(), n = g ? null : aula.seguinte(); bt.hidden = nums.hidden = g; marca(); prox.hidden = !n; if (n && n.nome !== nome) { nome = n.nome; prox.textContent = 'Próxima: ' + n.nome; } prox.onclick = () => { n?.vai(); prox.hidden = true; }; },
     medir: aula.medir, fim: aula.fim,
   };
-  if (!guarda.get('dica-ajustes')) { guarda.set('dica-ajustes', 1); setTimeout(() => aberta === ab && recado('As cenas e as outras funções ficam no botão do canto superior direito.'), 5200); }
+  if (!guarda.get('dica-ajustes')) { guarda.set('dica-ajustes', 1); setTimeout(() => aberta === ab && recado('Os números trocam de cena. As outras funções ficam no botão ao lado deles.'), 5200); }
 }
 let tMede; const remede = () => { clearTimeout(tMede); tMede = setTimeout(() => aberta?.cel?.medir(), 120); setTimeout(() => aberta?.cel?.medir(), 500); };
 addEventListener('resize', remede); addEventListener('orientationchange', remede); document.addEventListener('fullscreenchange', remede);

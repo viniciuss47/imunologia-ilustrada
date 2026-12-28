@@ -49,7 +49,7 @@ html.cel{--se:var(--sl,0px);--sd:var(--sr,0px);--sc:var(--st,0px);--sf:var(--sb,
 .cel #player .r1{flex:1;min-width:0;margin:0}.cel #player .sp,.cel #player .opt,.cel #modes span,.cel #time,.cel #player #pCh{display:none!important}.cel #sw{min-width:50px}
 .cel #celAbre{left:calc(8px + var(--se));top:calc(8px + var(--sc))}
 .cel #hud,.cel body:not(.adet) #menu{bottom:calc(64px + var(--sf))!important}
-.cel #center{top:calc(8px + var(--sc))!important;right:calc(62px + var(--sd))!important}
+.cel #center{top:calc(58px + var(--sc))!important}
 .cel .planning #celAbre{top:auto;bottom:calc(8px + var(--sf))}
 }`;
 const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -71,7 +71,7 @@ export function prepararAula(quadro, { margens, guarda, obstaculos }) {
   const medir = () => { const m = margens(), r = d.documentElement.style; for (const k of ['st', 'sr', 'sb', 'sl']) r.setProperty('--' + k, m[k] + 'px'); app.LB().forEach(l => l.w = 0);
     // Em pé, a área livre fica mais baixa que larga, para a cena não cortar nas laterais.
     const base = (d.body.classList.contains('notext') ? q('#player') : q('#cap')).getBoundingClientRect(), fim = base.height ? base.top : j.innerHeight;
-    r.setProperty('--vt', (j.innerHeight > j.innerWidth ? Math.max(m.st, Math.round(fim - j.innerWidth / 1.2)) : m.st) + 'px');
+    r.setProperty('--vt', (j.innerHeight > j.innerWidth ? Math.max(m.st, Math.round(fim - j.innerWidth / 1.2)) : m.st + 30) + 'px');
     j.dispatchEvent(new j.Event('resize')); };
 
   // Rótulos: nome curto e, quando dois se encostam, o de menor desvio possível.
