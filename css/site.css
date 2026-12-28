@@ -26,7 +26,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .capa h1 span{display:block;font-size:.42em;font-weight:420;letter-spacing:-.015em;margin-bottom:.45em;line-height:1}
 .capa-texto>p{max-width:min(25em,44vw);margin-top:1.5rem;font-size:clamp(1.05rem,1.4vw,1.25rem)}
 .capa .acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:1.7rem}.capa .bt{min-height:54px;padding:0 1.8em;font-size:1.08rem}
-.capa-texto>.nota{max-width:none;font-size:15px;color:var(--tinta2);margin-top:1rem}.nota.erro{color:var(--erro)!important}
+.capa-texto>.nota{max-width:min(28em,44vw);font-size:15px;color:var(--tinta2);margin-top:1rem}.nota.erro{color:var(--erro)!important}
 .plasma{position:absolute;inset:0;z-index:0;--x:0;--y:0}
 .plasma img{position:absolute;height:auto;translate:calc(var(--x)*var(--f)*1px) calc(var(--y)*var(--f)*1px);animation:deriva var(--d,26s) ease-in-out infinite alternate}
 @keyframes deriva{from{transform:translate(0,-1.2%) rotate(var(--r0,0deg))}to{transform:translate(.8%,1.8%) rotate(var(--r1,3deg))}}
@@ -44,7 +44,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .p-anti{width:104vw;right:-20vw;top:3%}.p-linf{width:30vw;right:auto;left:-5vw;top:4%}.p-dend{width:36vw;right:-9vw;bottom:auto;top:39%}.p-eosin{width:25vw;right:auto;left:7vw;top:33%;bottom:auto}
 .p-neut,.p-longe2,.p-perto{display:none}.p-bact{width:16vw;right:4vw;top:2%}.p-longe{width:12vw;left:36vw;top:43%}
 .capa h1{font-size:clamp(2.7rem,13.4vw,4.4rem)}.capa .acoes .bt{flex:1 1 auto}
-.capa-texto{padding-top:54svh}.capa-texto>p{max-width:none}
+.capa-texto{padding-top:54svh}.capa-texto>p,.capa-texto>.nota{max-width:none}
 }
 @media(max-height:620px) and (min-width:761px){.capa h1{font-size:clamp(2.6rem,6.4vw,5rem)}}
 
