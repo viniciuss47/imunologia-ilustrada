@@ -1,8 +1,8 @@
-import { MODULOS, REPOSITORIO } from './config.js';
-import { abrir, proteger, prepararPrograma, impressao, novaChave } from './preparar.js';
-import { ehCelular, ehIPhone, instalado, temTelaCheia, prepararAula } from './celular.js';
+import { MODULOS, REPOSITORIO } from './config.js?v=24e44c50';
+import { abrir, proteger, prepararPrograma, impressao, novaChave } from './preparar.js?v=24e44c50';
+import { ehCelular, ehIPhone, instalado, temTelaCheia, prepararAula } from './celular.js?v=24e44c50';
 
-const dados = await import('./dados-firebase.js');
+const dados = await import('./dados-firebase.js?v=24e44c50');
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const tela = $('#tela'), raiz = document.documentElement, capaHTML = tela.innerHTML;
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
