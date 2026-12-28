@@ -1,5 +1,6 @@
 import { MODULOS, REPOSITORIO } from './config.js';
 import { abrir, proteger, prepararPrograma, impressao, novaChave } from './preparar.js';
+import { ehCelular, ehIPhone, instalado, temTelaCheia, prepararAula } from './celular.js';
 
 const dados = await import('./dados-firebase.js');
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -166,8 +167,11 @@ function acompanha(a, ab) {
   const app = ab.app(), q = $('iframe', ab.caixa); if (!app) return;
   if (!ab.pronta) {
     if (q.contentDocument.querySelector('#load')) return;
-    ab.pronta = true; app.theme(raiz.dataset.tema === 'claro' ? 'light' : 'dark'); q.style.visibility = ''; $('.espera', ab.caixa)?.remove(); q.focus(); q.contentWindow.focus();
+    ab.pronta = true; app.theme(raiz.dataset.tema === 'claro' ? 'light' : 'dark'); q.style.visibility = ''; $('.espera', ab.caixa)?.remove();
+    if (ehCelular()) try { modoCelular(a, ab, q); } catch (e) { console.error(e); }
+    q.focus(); q.contentWindow.focus();
   }
+  ab.cel?.confere();
   const modo = q.contentDocument.documentElement.dataset.mode === 'light' ? 'claro' : 'escuro'; if (modo !== raiz.dataset.tema) tema(modo);
   const s = app.S(), i = app.SC.findIndex(x => x === s || x.subs?.includes(s)); if (i < 0) return;
   if (prog.ultima?.aula !== a.id || prog.ultima.cena !== i + 1) { prog.ultima = { aula: a.id, cena: i + 1 }; salvarLogo(); }
@@ -180,7 +184,56 @@ function acompanha(a, ab) {
   salvarLogo();
 }
 function marcaBotao(a) { const b = $('[data-acao=concluir]', aberta?.caixa); if (!b) return; const c = !!prog.aulas[a.id]?.concluida; b.setAttribute('aria-pressed', c); b.innerHTML = (c ? ico.ok : '') + (c ? 'Concluída' : innerWidth < 620 ? 'Concluir' : 'Marcar como concluída'); }
-function fecharAula() { if (!aberta) return; clearInterval(aberta.relogio); aberta.caixa.remove(); if (aberta.url) URL.revokeObjectURL(aberta.url); aberta = null; document.body.style.overflow = ''; document.title = 'Couto e Andrade: Imunologia Ilustrada'; salvarJa(); }
+function fecharAula() { if (!aberta) return; clearInterval(aberta.relogio); aberta.cel?.fim(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); aberta.caixa.remove(); if (aberta.url) URL.revokeObjectURL(aberta.url); aberta = null; document.body.style.overflow = ''; document.title = 'Couto e Andrade: Imunologia Ilustrada'; salvarJa(); }
+
+/* ---------- aula no celular: tela limpa e painel de configurações ---------- */
+ico.config = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>';
+ico.x = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const sonda = document.createElement('div'); sonda.className = 'sonda'; document.body.append(sonda);
+const margens = () => { const c = getComputedStyle(sonda); return { st: parseFloat(c.paddingTop) || 0, sr: parseFloat(c.paddingRight) || 0, sb: parseFloat(c.paddingBottom) || 0, sl: parseFloat(c.paddingLeft) || 0 }; };
+function modoCelular(a, ab, q) {
+  const c = ab.caixa; c.classList.add('limpa');
+  c.insertAdjacentHTML('beforeend', `<button class="abre-ajustes" aria-label="Configurações da aula" aria-expanded="false">${ico.config}</button><button class="seguinte" hidden></button><div class="veu" hidden></div><aside class="ajustes" role="dialog" aria-label="Configurações da aula" hidden></aside>`);
+  const bt = $('.abre-ajustes', c), prox = $('.seguinte', c), veu = $('.veu', c), p = $('.ajustes', c), app = ab.app();
+  const caixaDe = e => e.hidden ? null : e.getBoundingClientRect();
+  const aula = prepararAula(q, { margens, guarda, obstaculos: () => [bt, prox].map(caixaDe).filter(Boolean) });
+  const abre = v => { p.hidden = veu.hidden = !v; bt.setAttribute('aria-expanded', v); if (v) { desenha(); p.scrollTop = 0; $('button,a', p).focus({ preventScroll: true }); } else q.focus(); };
+  const opcoes = (nome, itens, atual) => `<div class="opcoes" role="group" aria-label="${nome}">${itens.map(([v, t]) => `<button data-${nome === 'Velocidade' ? 'vel' : 'qual'}="${v}" aria-pressed="${v === atual}">${t}</button>`).join('')}</div>`;
+  function desenha() {
+    const s = app.S(), at = app.SC.findIndex(x => x === s || x.subs?.includes(s)), vistas = prog.aulas[a.id]?.vistas || [], feita = !!prog.aulas[a.id]?.concluida, cheia = !!document.fullscreenElement, claro = raiz.dataset.tema === 'claro';
+    p.innerHTML = `<header><h2>${h(a.titulo)}</h2><button data-aj="fecha" aria-label="Fechar">${ico.x}</button></header>
+<div class="ac"><a class="bt cheio" href="#${a.modulo}">Voltar às aulas</a><button class="bt" data-aj="concluir" aria-pressed="${feita}">${feita ? ico.ok + 'Concluída' : 'Marcar como concluída'}</button>${instalado() ? '' : `<button class="bt" data-aj="cheia">${cheia ? 'Sair da tela cheia' : 'Tela cheia'}</button>`}</div>
+<h3>Cenas</h3><ol class="cenas">${app.SC.map((x, i) => `<li><button data-cena="${i}" class="${vistas.includes(i + 1) ? 'vista' : ''}" ${i === at ? 'aria-current="true"' : ''}><i></i>${h(a.cenas[i] || x.title)}</button>${i === at && x.subs ? `<ol>${x.subs.map((y, k) => `<li><button data-cena="${i}" data-parte="${k}" ${y === s ? 'aria-current="true"' : ''}>${h(String(y.tab).replace(/\u2060/g, ''))}</button></li>`).join('')}</ol>` : ''}</li>`).join('')}</ol>
+<h3>Exibição</h3><div class="ac"><button class="bt curto" data-aj="recentrar">Recentralizar</button><button class="bt curto" data-aj="rotulos">${aula.fechado() ? 'Mostrar rótulos' : 'Ocultar rótulos'}</button><button class="bt curto" data-aj="tema">${claro ? 'Tema escuro' : 'Tema claro'}</button></div>
+<h3>Velocidade</h3>${opcoes('Velocidade', [['0.5', '0,5×'], ['0.75', '0,75×'], ['1', '1×'], ['1.5', '1,5×'], ['2', '2×']], aula.velocidade())}
+<h3>Qualidade do vídeo</h3>${opcoes('Qualidade', [['auto', 'Auto'], ['alta', 'Alta'], ['media', 'Média'], ['leve', 'Leve']], aula.qualidade())}
+<h3>Consulta</h3><div class="ac"><button class="bt curto" data-aj="notas">Notas e referências</button><button class="bt curto" data-aj="glossario">Glossário</button></div>`;
+  }
+  p.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; const o = b.dataset;
+    if (o.cena) { app.go(+o.cena, false, o.parte ? +o.parte : undefined); return abre(false); }
+    if (o.vel) { aula.velocidade(o.vel); return desenha(); }
+    if (o.qual) { aula.clica(`[data-q="${o.qual}"]`); return desenha(); }
+    ({ fecha: () => abre(false), concluir: () => { acoes.concluir(); desenha(); }, cheia: () => { abre(false); telaCheia(); }, recentrar: () => { aula.clica('#zRe'); abre(false); }, rotulos: () => { aula.clica('#bLab'); abre(false); },
+      tema: () => { app.theme(raiz.dataset.tema === 'claro' ? 'dark' : 'light'); tema(raiz.dataset.tema === 'claro' ? 'escuro' : 'claro'); desenha(); }, notas: () => { aula.clica('#bNotes'); abre(false); }, glossario: () => { aula.clica('#bGl'); abre(false); } })[o.aj]?.();
+  };
+  bt.onclick = () => abre(true); veu.onclick = () => abre(false); p.onkeydown = e => e.key === 'Escape' && abre(false);
+  let nome = '';
+  ab.cel = {
+    confere() { const g = aula.glossario(), n = g ? null : aula.seguinte(); bt.hidden = g; prox.hidden = !n; if (n && n.nome !== nome) { nome = n.nome; prox.textContent = 'Próxima: ' + n.nome; } prox.onclick = () => { n?.vai(); prox.hidden = true; }; },
+    medir: aula.medir, fim: aula.fim,
+  };
+  if (!guarda.get('dica-ajustes')) { guarda.set('dica-ajustes', 1); setTimeout(() => aberta === ab && recado('As cenas e as outras funções ficam no botão do canto superior direito.'), 5200); }
+}
+let tMede; const remede = () => { clearTimeout(tMede); tMede = setTimeout(() => aberta?.cel?.medir(), 120); setTimeout(() => aberta?.cel?.medir(), 500); };
+addEventListener('resize', remede); addEventListener('orientationchange', remede); document.addEventListener('fullscreenchange', remede);
+function telaCheia() {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  if (temTelaCheia()) return document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => recado('O navegador não permitiu a tela cheia.'));
+  const d = $('#dialogo');
+  d.innerHTML = `<h2>Tela cheia no iPhone</h2><p>O iPhone só esconde a barra do navegador quando o site é aberto como aplicativo. Leva três toques:</p><ol class="passos"><li>Toque em <b>Compartilhar</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>. Com o celular deitado, ele já aparece no alto.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b> e abra pelo novo ícone.</li></ol><p>Na primeira vez, entre de novo com a sua conta da UFT. O seu progresso continua salvo.</p><form method="dialog" class="linha-b"><button class="bt cheio">Entendi</button></form>`;
+  d.showModal();
+}
 
 /* ---------- painel dos monitores ---------- */
 const FASES = { pendente: 'Pendentes', aprovado: 'Aprovados', bloqueado: 'Bloqueados', recusado: 'Recusados' };
