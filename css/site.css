@@ -72,8 +72,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .modulo-t{display:flex;align-items:flex-end;gap:12px 40px;flex-wrap:wrap;padding:clamp(20px,4vh,48px) 0 26px}
 .modulo-t h1{font-size:clamp(4rem,12vw,9rem);font-stretch:118%;font-weight:680;letter-spacing:-.015em;line-height:.82}
 .modulo-t p{color:var(--tinta2);max-width:30em;padding-bottom:.2em}
-.abas{display:flex;gap:26px;border-bottom:1.5px solid var(--linha);margin-bottom:28px;overflow-x:auto}
-.abas a{padding:12px 0;text-decoration:none;color:var(--tinta2);font-weight:600;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1.5px}.abas [aria-current]{color:var(--tinta);border-color:var(--rosa)}
+.abas{display:flex;gap:26px;border-bottom:1.5px solid var(--linha);margin-bottom:28px;overflow:auto hidden}
+.abas a{padding:12px 0;text-decoration:none;color:var(--tinta2);font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}.abas [aria-current]{color:var(--tinta);border-color:var(--rosa)}
 .bandeja{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,500px),1fr));gap:34px 26px;padding:0 0 72px;margin:0;list-style:none}
 .lamina{display:grid;grid-template-columns:minmax(132px,34%) 1fr;min-height:210px;border-radius:5px;overflow:hidden;text-decoration:none;background:linear-gradient(115deg,color-mix(in srgb,var(--tinta) 13%,var(--fundo)),color-mix(in srgb,var(--tinta) 5%,var(--fundo)) 45%,color-mix(in srgb,var(--luz) 55%,var(--fundo)));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tinta) 24%,transparent)}
 a.lamina:hover{box-shadow:inset 0 0 0 2px var(--rosa)}
